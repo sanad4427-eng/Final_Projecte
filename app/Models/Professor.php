@@ -2,18 +2,18 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Professor extends Model
 {
-     protected $fillable = [
+    use HasFactory;
+
+    protected $table = 'professors'; // 🔴 أضف هذا السطر صراحة
+
+    protected $fillable = [
         'name',
         'email',
-        'password',
-        'depId'
+        'specialization',
     ];
-     public function department()
-     {
-        return $this->belongsTo(Department::class,'depId','id');
-     }
 }

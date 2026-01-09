@@ -3,100 +3,65 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Department;
 use App\Models\Professor;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 
 class professorController extends Controller
 {
-   /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
-        $professors = Professor::with('department')->get();
+        // مهم: all() مش get() على query فاضية
+        $professors = Professor::all();
+
         return view('Admin.Professor.index', compact('professors'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        $departments=Department::all();
-        return view('Admin.Professor.create',compact('departments'));
+        return view('Admin.Professor.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        $input = $request->validate([
-            'name'     => ['required'],
-            'email'    => ['required', 'email', 'unique:professors,email'],
-            'password' => ['required'],
-            'depId'    => ['required', 'exists:departments,id']
+        // اختبار سريع (لو تحب تشوف هل البيانات توصل)
+        // dd($request->all());
+
+        $data = $request->validate([
+            'name' => 'required|string',
+            'email' => 'required|email|unique:professors,email',
+            'specialization' => 'required|string',
         ]);
 
-        // hash password
-        $input['password'] =Hash::make($input['password']);
+        Professor::create($data);
 
-        Professor::create($input);
-
-        return redirect()->route('professor.index')->with('success', 'Professor is added successfully');
+        return redirect()->route('professor.index')
+                         ->with('success', 'Professor added successfully');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Professor $professor)
-    {
-        return view('Admin.Professor.details', compact('professor'));
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(Professor $professor)
     {
-       $departments=Department::all();
-        return view('Admin.Professor.edit', compact(['professor','departments']));
+        return view('Admin.Professor.edit', compact('professor'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, Professor $professor)
     {
-        $input = $request->validate([
-            'name'     => ['required'],
-            'email'    => ['required', 'email', 'unique:professors,email,'],
-            'password' => ['nullable'],
-            'depId'    => ['required', 'exists:departments,id']
+        $data = $request->validate([
+            'name' => 'required|string',
+            'email' => 'required|email|unique:professors,email,' . $professor->id,
+            'specialization' => 'required|string',
         ]);
 
-        // update password only if provided
-        if (!empty($input['password'])) {
-            $input['password'] = Hash::make($input['password']);
-        } else {
-            unset($input['password']);
-        }
+        $professor->update($data);
 
-        $professor->update($input);
-
-        return redirect()->route('professor.index')->with('success', 'Professor is updated successfully');
+        return redirect()->route('professor.index')
+                         ->with('success', 'Professor updated successfully');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Professor $professor)
     {
         $professor->delete();
-        return redirect()->route('professor.index')->with('success', 'Professor is deleted successfully');
+
+        return redirect()->route('professor.index')
+                         ->with('success', 'Professor deleted successfully');
     }
 }
-
-

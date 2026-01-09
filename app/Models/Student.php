@@ -6,12 +6,15 @@ use Illuminate\Database\Eloquent\Model;
 
 class Student extends Model
 {
-     protected $fillable = [
+    protected $fillable = [
         'stNo',
         'name',
         'email',
-        'password',
-        'avg',
-        'status'
+        'department_id',
     ];
+
+    public function department()
+    {
+        return $this->belongsTo(Department::class);
+    }
 }

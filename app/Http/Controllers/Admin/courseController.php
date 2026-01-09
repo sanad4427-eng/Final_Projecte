@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Course;
+use App\Models\Department;
 use Illuminate\Http\Request;
 
 class courseController extends Controller
@@ -13,7 +14,7 @@ class courseController extends Controller
      */
     public function index()
     {
-        $courses = Course::all();
+        $courses = Course::with('department')->get();
         return view('Admin.Course.index', compact('courses'));
     }
 
@@ -22,7 +23,8 @@ class courseController extends Controller
      */
     public function create()
     {
-        return view('Admin.Course.create');
+        $departments = Department::all();
+        return view('Admin.Course.create', compact('departments'));
     }
 
     /**
@@ -31,13 +33,17 @@ class courseController extends Controller
     public function store(Request $request)
     {
         $input = $request->validate([
-            'name'   => ['required','unique:courses,name'],
-            'symbol' => ['required','unique:courses,symbol'],
-            'unit'   => ['required', 'numeric']
+            'code'           => ['required', 'unique:courses,code'],
+            'name'           => ['required'],
+            'credit_hours'   => ['required', 'numeric'],
+            'department_id'  => ['required', 'exists:departments,id'],
         ]);
 
         Course::create($input);
-        return redirect()->route('course.index')->with('success', 'Course is added successfully');
+
+        return redirect()
+            ->route('course.index')
+            ->with('success', 'Course added successfully');
     }
 
     /**
@@ -45,7 +51,7 @@ class courseController extends Controller
      */
     public function show(Course $course)
     {
-        return view('Admin.Course.details', compact('course'));
+        return redirect()->route('course.edit', $course);
     }
 
     /**
@@ -53,7 +59,8 @@ class courseController extends Controller
      */
     public function edit(Course $course)
     {
-        return view('Admin.Course.edit', compact('course'));
+        $departments = Department::all();
+        return view('Admin.Course.edit', compact('course', 'departments'));
     }
 
     /**
@@ -62,13 +69,17 @@ class courseController extends Controller
     public function update(Request $request, Course $course)
     {
         $input = $request->validate([
-            'name'   => ['required','unique:courses,name,'],
-            'symbol' => ['required','unique:courses,symbol'],
-            'unit'   => ['required','numeric']
+            'code'           => ['required', 'unique:courses,code,' . $course->id],
+            'name'           => ['required'],
+            'credit_hours'   => ['required', 'numeric'],
+            'department_id'  => ['required', 'exists:departments,id'],
         ]);
 
         $course->update($input);
-        return redirect()->route('course.index')->with('success', 'Course is updated successfully');
+
+        return redirect()
+            ->route('course.index')
+            ->with('success', 'Course updated successfully');
     }
 
     /**
@@ -77,7 +88,9 @@ class courseController extends Controller
     public function destroy(Course $course)
     {
         $course->delete();
-        return redirect()->route('course.index')->with('success', 'Course is deleted successfully');
+
+        return redirect()
+            ->route('course.index')
+            ->with('success', 'Course deleted successfully');
     }
 }
-

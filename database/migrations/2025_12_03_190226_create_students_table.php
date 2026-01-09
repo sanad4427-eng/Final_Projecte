@@ -12,14 +12,12 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('students', function (Blueprint $table) {
-            $table->id();
-            $table->string('stNo')->unique();
-            $table->string('name');
-            $table->string('email')->unique();
-            $table->string('password');
-            $table->double('avg')->default(0.0);
-            $table->enum('status',['active','notActive','dismissed']);
-            $table->timestamps();
+           $table->id();
+           $table->string('stNo')->unique();   // رقم الطالب
+           $table->string('name');
+           $table->string('email')->unique();
+           $table->foreignId('department_id')->constrained()->cascadeOnDelete();
+           $table->timestamps();
         });
     }
 

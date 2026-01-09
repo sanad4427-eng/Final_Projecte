@@ -2,18 +2,21 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Course;   // ⬅️ هذا السطر مهم جدًا
 
 class Department extends Model
 {
+    use HasFactory;
 
-     protected $fillable = [
+    protected $fillable = [
         'name',
-        'symbol'
+        'symbol',
     ];
 
-    public function professores()
+    public function courses()
     {
-        return $this->hasMany(Professor::class,'depId','id');
+        return $this->hasMany(Course::class);
     }
 }
